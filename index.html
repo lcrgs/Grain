@@ -1,0 +1,2673 @@
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My Pantry</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --card: #121821;
+      --muted: #6b7586;
+      --text: #e8eef7;
+      --accent: #7cd4a7;
+      --accent-2: #8ab6ff;
+      --danger: #ff7a7a;
+      --border: #1c2533;
+    }
+
+    body[data-theme="light"] {
+      --bg: #f7f9fc;
+      --card: #ffffff;
+      --muted: #7a8ca3;
+      --text: #1a2332;
+      --accent: #3bb07c;
+      --accent-2: #3d6dff;
+      --danger: #d32f2f;
+      --border: #dbe6f7;
+      background: linear-gradient(180deg, #f7f9fc, #eaf2fb 40%, #f7f9fc);
+      color: var(--text);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      background: linear-gradient(180deg, #0a0e13, #0e141c 40%, #0b0f14);
+      color: var(--text);
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 28px 20px 60px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+
+    .title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 700;
+      letter-spacing: .2px;
+    }
+
+    .title .logo {
+      width: 36px;
+      height: 36px;
+      border-radius: 10px;
+      background: radial-gradient(120% 120% at 0% 0%, var(--accent) 0%, var(--accent-2) 50%, #3d6dff 100%);
+      box-shadow: 0 10px 22px rgba(79, 143, 255, .25), inset 0 0 40px rgba(255, 255, 255, .12);
+    }
+
+    .title .text {
+      font-size: 20px;
+      color: var(--text);
+    }
+
+    .controls {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      background: #162131;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+
+    body[data-theme="light"] .btn {
+      background: #f3f7fb;
+      color: #1a2332;
+      border-color: #dbe6f7;
+    }
+
+    .btn:hover {
+      border-color: #2c3a52;
+      background: #1a283d;
+    }
+
+    body[data-theme="light"] .btn:hover {
+      background: #eaf2fb;
+      border-color: #bcd6f7;
+    }
+
+    .btn.primary {
+      background: linear-gradient(180deg, #1e2c44, #18263a);
+      border-color: #2e3b52;
+    }
+
+    body[data-theme="light"] .btn.primary {
+      background: linear-gradient(180deg, #eaf2fb, #dbe6f7);
+      border-color: #bcd6f7;
+      color: #1a2332;
+    }
+
+    .btn.danger {
+      background: #2a1820;
+      border-color: #4a2232;
+      color: #ffb3b3;
+    }
+
+    body[data-theme="light"] .btn.danger {
+      background: #ffeaea;
+      border-color: #f7bdbd;
+      color: #d32f2f;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    @media (max-width: 820px) {
+      .grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: linear-gradient(180deg, #0f141c, #0d131a);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      box-shadow: 0 10px 20px rgba(0, 0, 0, .25), inset 0 1px 0 rgba(255, 255, 255, .04);
+    }
+
+    body[data-theme="light"] .card,
+    body[data-theme="light"] .col,
+    body[data-theme="light"] .shelf,
+    body[data-theme="light"] .modal-content,
+    body[data-theme="light"] .loc-card {
+      background: #fff;
+      border-color: #dbe6f7;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      color: #d8e2f1;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      letter-spacing: .2px;
+    }
+
+    body[data-theme="light"] .card h2 {
+      color: #1a2332;
+    }
+
+    body[data-theme="light"] .input,
+    body[data-theme="light"] select.input,
+    body[data-theme="light"] .picker-panel,
+    body[data-theme="light"] .icon-preview,
+    body[data-theme="light"] .emoji-btn,
+    body[data-theme="light"] .item-emoji {
+      background: #f3f7fb;
+      color: var(--text);
+      border-color: #dbe6f7;
+    }
+
+    .muted {
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .input {
+      flex: 1;
+      background: #0e141d;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      outline: none;
+    }
+
+    body[data-theme="light"] .input:focus {
+      border-color: #35507a;
+      box-shadow: 0 0 0 3px rgba(92, 150, 255, .12);
+    }
+
+    select.input {
+      appearance: none;
+      background-image: linear-gradient(180deg, #0e141d, #0d1218);
+    }
+
+    ul {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    body[data-theme="light"] ul {
+      background: #fff;
+      border-color: #dbe6f7;
+    }
+
+    li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: #0d1219;
+      border: 1px solid #182233;
+      border-radius: 10px;
+      padding: 10px 10px;
+    }
+
+    body[data-theme="light"] li {
+      background: #f3f7fb;
+      border-color: #dbe6f7;
+    }
+
+    .name {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .qty {
+      width: 64px;
+      text-align: center;
+      color: #bcd;
+      background: #0b1017;
+      border: 1px solid #1a2636;
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+
+    .pill {
+      font-size: 11px;
+      color: #9fb5d3;
+      border: 1px solid #22324a;
+      background: #0c1420;
+      padding: 4px 6px;
+      border-radius: 999px;
+    }
+
+    body[data-theme="light"] .pill {
+      background: #eaf2fb;
+      color: #3d6dff;
+      border-color: #bcd6f7;
+    }
+
+    .actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .small {
+      padding: 6px 8px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+
+    .ghost {
+      background: transparent;
+    }
+
+    .btn.icon {
+      width: 30px;
+      height: 30px;
+      display: grid;
+      place-items: center;
+      padding: 0;
+    }
+
+    .empty {
+      color: var(--muted);
+      padding: 10px;
+      border: 1px dashed #29364c;
+      border-radius: 10px;
+    }
+
+    body[data-theme="light"] .empty {
+      color: #7a8ca3;
+      border-color: #dbe6f7;
+      background: #f3f7fb;
+    }
+
+    .group {
+      margin-bottom: 12px;
+    }
+
+    .group h3 {
+      margin: 10px 0 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: #cfe0ff;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .group .sub {
+      margin: 6px 0 6px;
+      font-size: 12px;
+      color: #9fb5d3;
+      font-weight: 600;
+    }
+
+    /* Dashboard */
+    .dash-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 14px;
+      margin-top: 6px;
+    }
+
+    @media (max-width: 980px) {
+      .dash-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 520px) {
+      .dash-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .loc-card {
+      background: linear-gradient(180deg, #0f141c, #0d1219);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px;
+      cursor: pointer;
+      transition: .15s ease;
+    }
+
+    .loc-card:hover {
+      border-color: #2b3a52;
+      transform: translateY(-2px);
+    }
+
+    .loc-name {
+      font-weight: 700;
+      color: #e2ecff;
+      margin-bottom: 8px;
+      letter-spacing: .2px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .loc-emoji {
+      font-size: 20px;
+    }
+
+    .loc-counts {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .chip {
+      font-size: 12px;
+      color: #bcd;
+      border: 1px solid #22324a;
+      background: #0c1420;
+      padding: 4px 8px;
+      border-radius: 999px;
+    }
+
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 6px 0 12px;
+    }
+
+    .toolbar .spacer {
+      flex: 1;
+    }
+
+    /* Icon picker */
+    .picker-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      width: 100%;
+    }
+
+    .icon-preview {
+      width: 36px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #22324a;
+      background: #0c1420;
+      border-radius: 10px;
+      font-size: 20px;
+    }
+
+    .picker {
+      position: relative;
+      flex: 1;
+    }
+
+    .picker input {
+      width: 100%;
+    }
+
+    .picker-panel {
+      position: absolute;
+      top: 40px;
+      left: 0;
+      right: 0;
+      z-index: 9999;
+      background: #0e141d;
+      border: 2px solid #33507a;
+      border-radius: 10px;
+      padding: 8px;
+      max-height: 240px;
+      overflow: auto;
+      display: none;
+      box-shadow: 0 4px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .picker-panel.open {
+      display: block;
+    }
+
+    .emoji-grid {
+      display: grid;
+      grid-template-columns: repeat(10, 1fr);
+      gap: 6px;
+    }
+
+    .emoji-btn {
+      height: 32px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #22324a;
+      background: #0c1420;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .emoji-btn:hover {
+      border-color: #33507a;
+    }
+
+    .item-emoji {
+      width: 22px;
+      height: 22px;
+      display: grid;
+      place-items: center;
+      border: 1px solid #22324a;
+      background: #0c1420;
+      border-radius: 6px;
+      font-size: 14px;
+    }
+
+    body[data-theme="light"] .item-emoji {
+      background: #f3f7fb;
+      color: var(--text);
+      border-color: #dbe6f7;
+    }
+
+    .item-qty {
+      font-size: 12px;
+      color: #6b7586;
+      font-weight: 500;
+      margin-left: auto;
+      margin-right: 8px;
+    }
+
+    /* Modal */
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: rgba(0, 0, 0, 0.7);
+      display: none;
+      place-items: center;
+      z-index: 1000;
+    }
+
+    .modal.open {
+      display: grid;
+    }
+
+    .modal-content {
+      background: #0f141c;
+      border: 1px solid #22324a;
+      border-radius: 14px;
+      padding: 20px;
+      min-width: 400px;
+      max-width: 500px;
+      /* Add for scrollable modal */
+      max-height: 80vh;
+      overflow-y: auto;
+    }
+
+    body[data-theme="light"] .modal-content {
+      background: #ffffff;
+      border-color: #dbe6f7;
+    }
+
+    .modal h3 {
+      margin: 0 0 16px;
+      color: #e2ecff;
+    }
+
+    .modal .form-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+    }
+
+    .modal .form-row label {
+      min-width: 60px;
+      color: #9fb5d3;
+      font-size: 12px;
+    }
+
+    .modal .form-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    .modal .danger {
+      background: #2a1820;
+      border-color: #4a2232;
+      color: #ffb3b3;
+    }
+
+    .expired {
+      background: #2a1818;
+      border-color: #4a2222;
+      color: #ff9999;
+    }
+
+    .expiring-soon {
+      background: #2a2418;
+      border-color: #4a3d1a;
+      color: #ffd700;
+    }
+
+    .expiration-date {
+      font-size: 10px;
+      color: #6b7586;
+      margin-left: 4px;
+    }
+
+    .warning {
+      background: #2a2418;
+      border: 1px solid #4a3d1a;
+      color: #ffd700;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      margin: 8px 0;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    body[data-theme="light"] .warning {
+      background: #fffbe5;
+      border-color: #ffe9a3;
+      color: #bfa100;
+    }
+
+    .warning:hover {
+      background: #3a2f1a;
+    }
+
+    .warning.hidden {
+      display: none;
+    }
+
+    /* Board */
+    .board-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 8px 0 12px;
+      flex-wrap: wrap;
+    }
+
+    .seg {
+      display: inline-flex;
+      background: #0f141a;
+      border: 1px solid #22324a;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    body[data-theme="light"] .seg {
+      background: #f3f7fb;
+      border-color: #dbe6f7;
+    }
+
+    .seg button {
+      background: transparent;
+      color: #cfe0ff;
+      padding: 8px 12px;
+      border: 0;
+      cursor: pointer;
+    }
+
+    body[data-theme="light"] .seg button {
+      color: #1a2332;
+      background: transparent;
+    }
+
+    .seg button.active {
+      background: #162131;
+    }
+
+    body[data-theme="light"] .seg button.active {
+      background: #eaf2fb;
+      color: #1a2332;
+    }
+
+    .seg button.drag-over {
+      background: #2a3a52;
+    }
+
+    body[data-theme="light"] .seg button.drag-over {
+      background: #bcd6f7;
+      color: #1a2332;
+    }
+
+    .search-filters {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .search-box {
+      min-width: 200px;
+    }
+
+    .filter-select {
+      min-width: 120px;
+    }
+
+    .sort-select {
+      min-width: 140px;
+    }
+
+    .clear-filters {
+      padding: 6px 8px;
+      font-size: 12px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      align-items: start;
+    }
+
+    @media (max-width: 1100px) {
+      .board {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .board {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .col {
+      background: linear-gradient(180deg, #0f141c, #0d1219);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    body[data-theme="light"] .col {
+      background: #ffffff;
+      border-color: #dbe6f7;
+    }
+
+    .col .col-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .col .col-head .title {
+      font-weight: 700;
+      color: #e2ecff;
+    }
+
+    body[data-theme="light"] .col .col-head .title {
+      color: #1a2332;
+    }
+
+    .col .col-head .count {
+      font-size: 12px;
+      color: #6b7586;
+      font-weight: 500;
+      margin-left: 4px;
+    }
+
+    .shelf {
+      border: 1px solid #1a2636;
+      background: #0c121a;
+      border-radius: 10px;
+      margin-bottom: 8px;
+    }
+
+    body[data-theme="light"] .shelf {
+      background: #f7f9fc;
+      border-color: #dbe6f7;
+    }
+
+    .shelf .shelf-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      cursor: pointer;
+    }
+
+    .shelf .shelf-title {
+      font-size: 12px;
+      color: #9fb5d3;
+      font-weight: 700;
+    }
+
+    .shelf .shelf-count {
+      font-size: 10px;
+      color: #6b7586;
+      font-weight: 500;
+      margin-left: 4px;
+    }
+
+    .shelf .arrow {
+      font-size: 10px;
+      color: #6b7586;
+      transition: transform 0.2s ease;
+    }
+
+    .shelf .arrow.expanded {
+      transform: rotate(90deg);
+    }
+
+    .shelf ul {
+      padding: 8px;
+    }
+
+    .shelf ul.hidden {
+      display: none;
+    }
+
+    .drag-over {
+      outline: 2px dashed #3568ff;
+      outline-offset: -4px;
+    }
+
+    .dragging {
+      opacity: .6;
+    }
+  </style>
+  <!-- Add Font Awesome CDN for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+</head>
+
+<body>
+  <div class="container">
+    <header>
+      <div class="title">
+        <div class="logo" aria-hidden="true"></div>
+        <div class="text">My Pantry</div>
+      </div>
+      <div class="controls">
+        <!-- Replace emoji with Font Awesome icons -->
+        <button id="themeToggleBtn" class="btn" title="Toggle light/dark theme">
+          <i id="themeIcon" class="fa-solid fa-sun"></i>
+        </button>
+        <button id="exportBtn" class="btn">Export</button>
+        <button id="importBtn" class="btn">Import</button>
+        <button id="backupBtn" class="btn">Backup</button>
+        <button id="restoreBtn" class="btn">Restore</button>
+        <button id="clearBtn" class="btn danger">Clear All</button>
+        <button id="suggestRecipesBtn" class="btn">Suggest Recipes</button>
+      </div>
+    </header>
+
+    <div class="toolbar" id="locationToolbar" hidden>
+      <div id="currentLocTitle" class="muted"></div>
+      <div class="spacer"></div>
+    </div>
+
+    <div id="dashboard">
+      <h2>Locations</h2>
+      <div class="dash-grid" id="dashGrid"></div>
+    </div>
+
+    <div class="grid" id="listsView" hidden>
+      <section class="card" id="haveCard">
+        <h2>Have <span class="muted" id="haveCount"></span></h2>
+        <div class="input-row">
+          <input id="haveInput" class="input" list="ingredientSuggestions" placeholder="Add item (e.g., eggs)">
+          <input id="haveQty" class="input" style="max-width:120px" inputmode="numeric" placeholder="Qty">
+          <input id="haveNote" class="input" style="max-width:180px" placeholder="Note (e.g., parmesiano)">
+          <div style="display:flex; gap:8px; flex:1;">
+            <select id="haveLocation" class="input" style="max-width:180px"></select>
+            <select id="haveCategory" class="input" style="max-width:220px"></select>
+          </div>
+          <div class="picker-row">
+            <div id="haveIconPreview" class="icon-preview" title="Icon">🍽️</div>
+            <div class="picker">
+              <input id="haveIconSearch" class="input" placeholder="Search food icon (e.g., apple)">
+              <div id="havePicker" class="picker-panel"></div>
+            </div>
+          </div>
+          <button id="haveAdd" class="btn primary">Add</button>
+        </div>
+        <div id="haveWarning" class="warning hidden"></div>
+        <div id="haveGroups"></div>
+        <div class="empty" id="haveEmpty" hidden>Nothing here yet. Add what you already have.</div>
+      </section>
+
+      <section class="card" id="buyCard">
+        <h2>To Buy <span class="muted" id="buyCount"></span></h2>
+        <div class="input-row">
+          <input id="buyInput" class="input" list="ingredientSuggestions" placeholder="Add item (e.g., milk)">
+          <input id="buyQty" class="input" style="max-width:120px" inputmode="numeric" placeholder="Qty">
+          <input id="buyNote" class="input" style="max-width:180px" placeholder="Note (e.g., parmesiano)">
+          <div style="display:flex; gap:8px; flex:1;">
+            <select id="buyLocation" class="input" style="max-width:180px"></select>
+            <select id="buyCategory" class="input" style="max-width:220px"></select>
+          </div>
+          <div class="picker-row">
+            <div id="buyIconPreview" class="icon-preview" title="Icon">🛒</div>
+            <div class="picker">
+              <input id="buyIconSearch" class="input" placeholder="Search food icon (e.g., pizza)">
+              <div id="buyPicker" class="picker-panel"></div>
+            </div>
+          </div>
+          <button id="buyAdd" class="btn primary">Add</button>
+        </div>
+        <div id="buyWarning" class="warning hidden"></div>
+        <div id="buyGroups"></div>
+        <div class="empty" id="buyEmpty" hidden>Your shopping list is empty.</div>
+      </section>
+    </div>
+
+    <div id="boardView" hidden>
+      <div class="board-toolbar">
+        <div class="seg" role="tablist" aria-label="List selector">
+          <button id="segHave" class="active" aria-selected="true">Have</button>
+          <button id="segBuy">To Buy</button>
+        </div>
+        <div class="search-filters">
+          <input id="searchInput" class="input search-box" placeholder="Search items...">
+          <select id="locationFilter" class="input filter-select">
+            <option value="">All Locations</option>
+          </select>
+          <select id="categoryFilter" class="input filter-select">
+            <option value="">All Categories</option>
+          </select>
+          <select id="sortSelect" class="input sort-select">
+            <option value="name">Sort by Name</option>
+            <option value="quantity">Sort by Quantity</option>
+            <option value="recent">Recently Added</option>
+            <option value="expiry">Expiration Date</option>
+          </select>
+          <button id="clearFilters" class="btn small clear-filters">Clear</button>
+        </div>
+        <div class="spacer"></div>
+        <div class="muted">Drag items between locations</div>
+      </div>
+      <div id="board" class="board"></div>
+    </div>
+  </div>
+
+  <!-- Edit Modal -->
+  <div id="editModal" class="modal">
+    <div class="modal-content">
+      <h3>Edit Item</h3>
+      <div class="form-row">
+        <label>Icon:</label>
+        <div class="picker-row">
+          <div id="editIconPreview" class="icon-preview" title="Icon">🍽️</div>
+          <div class="picker">
+            <input id="editIconSearch" class="input" placeholder="Search food icon">
+            <div id="editPicker" class="picker-panel"></div>
+          </div>
+        </div>
+      </div>
+      <div class="form-row">
+        <label>Name:</label>
+        <input id="editName" class="input" placeholder="Item name">
+      </div>
+      <div class="form-row">
+        <label>Qty:</label>
+        <input id="editQty" class="input" style="max-width:120px" placeholder="Quantity">
+      </div>
+      <div class="form-row">
+        <label>Expires:</label>
+        <input id="editExpiry" class="input" type="date" style="max-width:140px">
+      </div>
+      <div class="form-actions">
+        <button id="editCancel" class="btn">Cancel</button>
+        <button id="editSave" class="btn primary">Save</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Delete Confirmation Modal -->
+  <div id="deleteModal" class="modal">
+    <div class="modal-content">
+      <h3>Delete Item</h3>
+      <p>Are you sure you want to delete this item? This action cannot be undone.</p>
+      <div class="form-actions">
+        <button id="deleteCancel" class="btn">Cancel</button>
+        <button id="deleteConfirm" class="btn danger">Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recipe Suggestions Modal -->
+  <div id="recipesModal" class="modal">
+    <div class="modal-content">
+      <h3>Suggested Recipes</h3>
+      <div id="recipesList"></div>
+      <div class="form-actions">
+        <button id="recipesClose" class="btn">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <template id="itemTemplate">
+    <li>
+      <span class="item-emoji"></span>
+      <span class="item-text"></span>
+      <span class="item-qty"></span>
+      <span class="expiration-date"></span>
+      <button class="btn small ghost edit">Edit</button>
+    </li>
+  </template>
+
+  <!-- Ingredient suggestions datalist -->
+  <datalist id="ingredientSuggestions"></datalist>
+
+  <script>
+    const storageKey = 'my-pantry-v4';
+    const LOCATIONS = {
+      'Fridge': [
+        'Dairy & Eggs', 'Meats & Fish', 'Vegetables', 'Fruits', 'Sauces & Condiments', 'Leftovers & Ready-to-Eat'
+      ],
+      'Freezer': [
+        'Proteins', 'Vegetables & Fruits', 'Ready Meals', 'Baked Goods', 'Ice Cream & Desserts'
+      ],
+      'Pantry': [
+        'Dry Goods', 'Canned & Jarred', 'Baking', 'Oils & Condiments', 'Snacks', 'Drinks'
+      ],
+      'Counter/Other': [
+        'Fresh Produce', 'Bread & Pastries', 'Spices & Seasonings'
+      ]
+    };
+    const LOCATION_KEYS = Object.keys(LOCATIONS);
+    /** @type {{ have: Array<{id:string,name:string,qty:string,location:string,category:string,icon?:string,expiry?:string}>, buy: Array<{id:string,name:string,qty:string,location:string,category:string,icon?:string,expiry?:string}> }} */
+    let state = {
+      have: [],
+      buy: []
+    };
+
+    let currentLocation = null; // null -> dashboard or board, string -> location detail
+    let boardListName = 'have';
+    let editingItem = null; // { id, listName }
+    let deletingItem = null; // { id, listName }
+    let shelfStates = {}; // Store which shelves are open/closed
+    let searchQuery = '';
+    let locationFilter = '';
+    let categoryFilter = '';
+    let sortBy = 'name';
+
+    const dashboard = document.getElementById('dashboard');
+    const dashGrid = document.getElementById('dashGrid');
+    const listsView = document.getElementById('listsView');
+    const locationToolbar = document.getElementById('locationToolbar');
+    const currentLocTitle = document.getElementById('currentLocTitle');
+
+    const haveGroups = document.getElementById('haveGroups');
+    const buyGroups = document.getElementById('buyGroups');
+    const haveCount = document.getElementById('haveCount');
+    const buyCount = document.getElementById('buyCount');
+    const haveEmpty = document.getElementById('haveEmpty');
+    const buyEmpty = document.getElementById('buyEmpty');
+
+    function save() {
+      localStorage.setItem(storageKey, JSON.stringify(state));
+    }
+
+    function load() {
+      try {
+        const rawV4 = localStorage.getItem(storageKey);
+        if (rawV4) {
+          const data = JSON.parse(rawV4);
+          state.have = Array.isArray(data.have) ? data.have : [];
+          state.buy = Array.isArray(data.buy) ? data.buy : [];
+          return;
+        }
+        const rawV3 = localStorage.getItem('my-pantry-v3');
+        if (rawV3) {
+          const data = JSON.parse(rawV3);
+          state.have = Array.isArray(data.have) ? data.have : [];
+          state.buy = Array.isArray(data.buy) ? data.buy : [];
+          save();
+          return;
+        }
+        const rawV1 = localStorage.getItem('my-pantry-v1');
+        if (rawV1) {
+          const data = JSON.parse(rawV1);
+          const mapItem = (it) => ({
+            id: it.id,
+            name: it.name,
+            qty: it.qty || '',
+            location: 'Pantry',
+            category: 'Dry Goods',
+            icon: defaultIconFor(it.name)
+          });
+          state.have = Array.isArray(data.have) ? data.have.map(mapItem) : [];
+          state.buy = Array.isArray(data.buy) ? data.buy.map(mapItem) : [];
+          save();
+        }
+      } catch (e) {
+        console.error('Failed to load pantry', e);
+      }
+    }
+
+    // Location icons
+    const LOCATION_EMOJI = {
+      'Fridge': '🧊',
+      'Freezer': '❄️',
+      'Pantry': '🥫',
+      'Counter/Other': '🧺'
+    };
+
+    // Food emoji library with keywords for search
+    const FOOD_EMOJI = [{
+        e: '🍎',
+        k: ['apple', 'fruit', 'red apple']
+      },
+      {
+        e: '🍏',
+        k: ['green apple', 'apple', 'fruit']
+      },
+      {
+        e: '🍌',
+        k: ['banana', 'fruit']
+      },
+      {
+        e: '🍊',
+        k: ['orange', 'fruit', 'citrus']
+      },
+      {
+        e: '🍋',
+        k: ['lemon', 'citrus']
+      },
+      {
+        e: '🍇',
+        k: ['grapes', 'fruit']
+      },
+      {
+        e: '🍓',
+        k: ['strawberry', 'berries', 'fruit']
+      },
+      {
+        e: '🫐',
+        k: ['blueberries', 'berries']
+      },
+      {
+        e: '🍉',
+        k: ['watermelon', 'fruit']
+      },
+      {
+        e: '🍍',
+        k: ['pineapple', 'fruit']
+      },
+      {
+        e: '🥝',
+        k: ['kiwi', 'fruit']
+      },
+      {
+        e: '🥑',
+        k: ['avocado']
+      },
+      {
+        e: '🍅',
+        k: ['tomato', 'vegetable']
+      },
+      {
+        e: '🥕',
+        k: ['carrot', 'vegetable']
+      },
+      {
+        e: '🌽',
+        k: ['corn', 'vegetable']
+      },
+      {
+        e: '🥔',
+        k: ['potato', 'vegetable']
+      },
+      {
+        e: '🧄',
+        k: ['garlic']
+      },
+      {
+        e: '🧅',
+        k: ['onion']
+      },
+      {
+        e: '🥬',
+        k: ['lettuce', 'greens']
+      },
+      {
+        e: '🥦',
+        k: ['broccoli', 'vegetable']
+      },
+      {
+        e: '🍄',
+        k: ['mushroom']
+      },
+      {
+        e: '🥚',
+        k: ['egg', 'eggs']
+      },
+      {
+        e: '🧈',
+        k: ['butter', 'dairy']
+      },
+      {
+        e: '🧀',
+        k: ['cheese', 'dairy']
+      },
+      {
+        e: '🥛',
+        k: ['milk', 'dairy']
+      },
+      {
+        e: '🍗',
+        k: ['chicken', 'meat']
+      },
+      {
+        e: '🥩',
+        k: ['beef', 'steak', 'meat']
+      },
+      {
+        e: '🥓',
+        k: ['bacon', 'meat']
+      },
+      {
+        e: '🧆',
+        k: ['falafel', 'protein']
+      },
+      {
+        e: '🍖',
+        k: ['ribs', 'meat']
+      },
+      {
+        e: '🐟',
+        k: ['fish', 'salmon']
+      },
+      {
+        e: '🍤',
+        k: ['shrimp']
+      },
+      {
+        e: '🍞',
+        k: ['bread', 'loaf']
+      },
+      {
+        e: '🥐',
+        k: ['croissant', 'pastry']
+      },
+      {
+        e: '🥯',
+        k: ['bagel']
+      },
+      {
+        e: '🥨',
+        k: ['pretzel']
+      },
+      {
+        e: '🧇',
+        k: ['waffle']
+      },
+      {
+        e: '🥞',
+        k: ['pancake']
+      },
+      {
+        e: '🍝',
+        k: ['pasta', 'spaghetti']
+      },
+      {
+        e: '🍚',
+        k: ['rice']
+      },
+      {
+        e: '🍜',
+        k: ['noodles']
+      },
+      {
+        e: '🥣',
+        k: ['cereal', 'soup']
+      },
+      {
+        e: '🫘',
+        k: ['beans', 'lentils']
+      },
+      {
+        e: '🌰',
+        k: ['nuts', 'chestnut']
+      },
+      {
+        e: '🍪',
+        k: ['cookie', 'cookies']
+      },
+      {
+        e: '🍫',
+        k: ['chocolate']
+      },
+      {
+        e: '🍩',
+        k: ['donut']
+      },
+      {
+        e: '🍰',
+        k: ['cake', 'dessert']
+      },
+      {
+        e: '🍨',
+        k: ['ice cream', 'dessert']
+      },
+      {
+        e: '🍦',
+        k: ['ice cream', 'soft']
+      },
+      {
+        e: '🍕',
+        k: ['pizza']
+      },
+      {
+        e: '🌮',
+        k: ['taco']
+      },
+      {
+        e: '🌯',
+        k: ['burrito']
+      },
+      {
+        e: '🍔',
+        k: ['burger']
+      },
+      {
+        e: '🌭',
+        k: ['hot dog']
+      },
+      {
+        e: '🍟',
+        k: ['fries']
+      },
+      {
+        e: '🍣',
+        k: ['sushi']
+      },
+      {
+        e: '🥗',
+        k: ['salad']
+      },
+      {
+        e: '🥪',
+        k: ['sandwich']
+      },
+      {
+        e: '🧋',
+        k: ['bubble tea', 'drink']
+      },
+      {
+        e: '☕',
+        k: ['coffee', 'drink']
+      },
+      {
+        e: '🫖',
+        k: ['tea', 'drink']
+      },
+      {
+        e: '🥤',
+        k: ['soda', 'drink']
+      },
+      {
+        e: '🍺',
+        k: ['beer']
+      },
+      {
+        e: '🍷',
+        k: ['wine']
+      },
+      {
+        e: '🥫',
+        k: ['canned', 'can', 'tomatoes']
+      },
+      {
+        e: '🧂',
+        k: ['salt', 'spices']
+      },
+      {
+        e: '🌶️',
+        k: ['chili', 'spicy', 'pepper', 'paprika', 'spices']
+      },
+      {
+        e: '🧃',
+        k: ['juice', 'drink']
+      },
+      {
+        e: '🧊',
+        k: ['ice']
+      },
+      {
+        e: '🌻',
+        k: ['oil']
+      },
+      {
+        e: '🫒',
+        k: ['olive oil']
+      },
+      {
+        e: '🌿',
+        k: ['pesto', 'herbs', 'basil', 'parsley', 'oregano']
+      },
+      {
+        e: '🌰',
+        k: ['sesame', 'seeds', 'nuts', 'chestnut']
+      },
+      {
+        e: '🍿',
+        k: ['popcorn', 'corn', 'snack']
+      },
+      {
+        e: '🧻',
+        k: ['toilet paper', 'paper', 'tissue']
+      },
+      {
+        e: '🍼',
+        k: ['water', 'bottle', 'jug', 'drink']
+      },
+      {
+        e: '💧',
+        k: ['water', 'drop', 'liquid']
+      },
+      {
+        e: '🥬',
+        k: ['fennel', 'leek', 'spinach', 'greens', 'lettuce', 'leafy']
+      },
+      {
+        e: '🧄',
+        k: ['fennel', 'leek', 'garlic', 'onion']
+      },
+      {
+        e: '🍅',
+        k: ['cherry tomato', 'tomato', 'vegetable']
+      },
+      {
+        e: '🥒',
+        k: ['zucchini', 'courgette', 'cucumber', 'vegetable']
+      },
+    ];
+
+    function defaultIconFor(name) {
+      const n = (name || '').toLowerCase();
+      const found = FOOD_EMOJI.find(x => x.k.some(k => n.includes(k)));
+      return found ? found.e : '🍽️';
+    }
+
+    function findSimilarItem(name, listName) {
+      const n = (name || '').toLowerCase().trim();
+      if (!n) return null;
+
+      const items = state[listName];
+      return items.find(item => {
+        const itemName = item.name.toLowerCase().trim();
+        // Exact match
+        if (itemName === n) return true;
+        // One contains the other (for plurals, etc.)
+        if (itemName.includes(n) || n.includes(itemName)) return true;
+        // Similar words (basic fuzzy matching)
+        const itemWords = itemName.split(/\s+/);
+        const nameWords = n.split(/\s+/);
+        return itemWords.some(word => nameWords.some(nWord =>
+          word.includes(nWord) || nWord.includes(word)
+        ));
+      });
+    }
+
+    function uid() {
+      return Math.random().toString(36).slice(2, 10);
+    }
+
+    function render() {
+      if (currentLocation === null) {
+        // Show board instead of dashboard by default
+        renderBoard();
+      } else {
+        renderLocation(currentLocation);
+      }
+    }
+
+    function renderDashboard() {
+      dashboard.hidden = false;
+      listsView.hidden = true;
+      locationToolbar.hidden = true;
+      boardView.hidden = true;
+      dashGrid.innerHTML = '';
+      for (const loc of LOCATION_KEYS) {
+        const haveCountForLoc = state.have.filter(i => i.location === loc).length;
+        const buyCountForLoc = state.buy.filter(i => i.location === loc).length;
+        const card = document.createElement('div');
+        card.className = 'loc-card';
+        const name = document.createElement('div');
+        name.className = 'loc-name';
+        const emo = document.createElement('span');
+        emo.className = 'loc-emoji';
+        emo.textContent = LOCATION_EMOJI[loc] || '📦';
+        const text = document.createElement('span');
+        text.textContent = loc;
+        name.appendChild(emo);
+        name.appendChild(text);
+        const counts = document.createElement('div');
+        counts.className = 'loc-counts';
+        const c1 = document.createElement('span');
+        c1.className = 'chip';
+        c1.textContent = `Have: ${haveCountForLoc}`;
+        const c2 = document.createElement('span');
+        c2.className = 'chip';
+        c2.textContent = `To Buy: ${buyCountForLoc}`;
+        counts.appendChild(c1);
+        counts.appendChild(c2);
+        card.appendChild(name);
+        card.appendChild(counts);
+        card.addEventListener('click', () => {
+          currentLocation = loc;
+          render();
+        });
+        dashGrid.appendChild(card);
+      }
+    }
+
+    function renderLocation(locationName) {
+      dashboard.hidden = true;
+      listsView.hidden = false;
+      locationToolbar.hidden = false;
+      boardView.hidden = true;
+      currentLocTitle.textContent = locationName;
+
+      // Lock selects to current location
+      haveLocSel.value = locationName;
+      buyLocSel.value = locationName;
+      haveLocSel.disabled = true;
+      buyLocSel.disabled = true;
+      populateCategories(haveLocSel, haveCatSel);
+      populateCategories(buyLocSel, buyCatSel);
+
+      haveGroups.innerHTML = '';
+      buyGroups.innerHTML = '';
+      renderLocationGrouped('have', haveGroups, locationName);
+      renderLocationGrouped('buy', buyGroups, locationName);
+
+      const haveLocCount = state.have.filter(i => i.location === locationName).length;
+      const buyLocCount = state.buy.filter(i => i.location === locationName).length;
+      haveCount.textContent = `(${haveLocCount})`;
+      buyCount.textContent = `(${buyLocCount})`;
+      haveEmpty.hidden = haveLocCount !== 0;
+      buyEmpty.hidden = buyLocCount !== 0;
+
+      const lowStock = getLowStockItems('have');
+      if (lowStock.length > 0) {
+        haveWarning.textContent = `⚠️ Low stock: ${lowStock.map(i => i.name).join(', ')}`;
+        haveWarning.classList.remove('hidden');
+      } else {
+        haveWarning.classList.add('hidden');
+      }
+    }
+
+    function getFilteredAndSortedItems() {
+      let items = state[boardListName];
+
+      // Apply search filter
+      if (searchQuery) {
+        const query = searchQuery.toLowerCase();
+        items = items.filter(item =>
+          item.name.toLowerCase().includes(query) ||
+          item.category.toLowerCase().includes(query) ||
+          item.location.toLowerCase().includes(query)
+        );
+      }
+
+      // Apply location filter
+      if (locationFilter) {
+        items = items.filter(item => item.location === locationFilter);
+      }
+
+      // Apply category filter
+      if (categoryFilter) {
+        items = items.filter(item => item.category === categoryFilter);
+      }
+
+      // Apply sorting
+      items.sort((a, b) => {
+        switch (sortBy) {
+          case 'name':
+            return a.name.localeCompare(b.name);
+          case 'quantity':
+            const aQty = parseInt(a.qty) || 0;
+            const bQty = parseInt(b.qty) || 0;
+            return bQty - aQty; // Higher quantities first
+          case 'recent':
+            return b.id.localeCompare(a.id); // Simple recent based on ID
+          case 'expiry':
+            if (!a.expiry && !b.expiry) return 0;
+            if (!a.expiry) return 1;
+            if (!b.expiry) return -1;
+            return new Date(a.expiry) - new Date(b.expiry); // Soonest first
+          default:
+            return 0;
+        }
+      });
+
+      return items;
+    }
+
+    function renderBoard() {
+      dashboard.hidden = true;
+      listsView.hidden = true;
+      locationToolbar.hidden = true;
+      boardView.hidden = false;
+      document.getElementById('segHave').classList.toggle('active', boardListName === 'have');
+      document.getElementById('segBuy').classList.toggle('active', boardListName === 'buy');
+      const board = document.getElementById('board');
+      board.innerHTML = '';
+
+      const filteredItems = getFilteredAndSortedItems();
+
+      for (const location of LOCATION_KEYS) {
+        const col = document.createElement('div');
+        col.className = 'col';
+        col.dataset.location = location;
+        const head = document.createElement('div');
+        head.className = 'col-head';
+        const emo = document.createElement('span');
+        emo.className = 'loc-emoji';
+        emo.textContent = LOCATION_EMOJI[location] || '📦';
+        const title = document.createElement('div');
+        title.className = 'title';
+        title.textContent = location;
+        const count = document.createElement('span');
+        count.className = 'count';
+
+        // Count items in this location (considering filters)
+        const locationItems = filteredItems.filter(i => i.location === location);
+        const locationCount = locationItems.length;
+        count.textContent = locationCount;
+        head.appendChild(emo);
+        head.appendChild(title);
+        head.appendChild(count);
+        col.appendChild(head);
+
+        // Only show column if it has items or no filters are applied
+        if (locationCount > 0 || (!searchQuery && !locationFilter && !categoryFilter)) {
+          for (const category of LOCATIONS[location]) {
+            const shelf = document.createElement('div');
+            shelf.className = 'shelf';
+            const shelfHead = document.createElement('div');
+            shelfHead.className = 'shelf-head';
+            const shelfTitle = document.createElement('div');
+            shelfTitle.className = 'shelf-title';
+            shelfTitle.textContent = category;
+            const shelfCount = document.createElement('span');
+            shelfCount.className = 'shelf-count';
+
+            // Get items for this location/category (considering filters)
+            const categoryItems = locationItems.filter(i => i.category === category);
+            shelfCount.textContent = categoryItems.length;
+            const arrow = document.createElement('span');
+            arrow.className = 'arrow';
+            arrow.textContent = '▶';
+            shelfHead.appendChild(shelfTitle);
+            shelfHead.appendChild(shelfCount);
+            shelfHead.appendChild(arrow);
+            shelf.appendChild(shelfHead);
+            const ul = document.createElement('ul');
+            ul.dataset.location = location;
+            ul.dataset.category = category;
+            ul.dataset.list = boardListName;
+
+            // Check if this shelf should be open based on saved state
+            const shelfKey = `${location}-${category}`;
+            const shouldBeOpen = shelfStates[shelfKey] || false;
+            if (!shouldBeOpen) {
+              ul.classList.add('hidden');
+            } else {
+              arrow.classList.add('expanded');
+            }
+
+            // Populate items
+            categoryItems.forEach(it => ul.appendChild(renderDraggableItem(it, boardListName)));
+            shelf.appendChild(ul);
+
+            // Collapse/expand
+            shelfHead.addEventListener('click', () => {
+              const isHidden = ul.classList.contains('hidden');
+              ul.classList.toggle('hidden', !isHidden);
+              arrow.classList.toggle('expanded', !isHidden);
+              // Save the state
+              shelfStates[shelfKey] = !isHidden;
+            });
+
+            // Dragover and drop
+            makeDropZone(ul);
+
+            col.appendChild(shelf);
+          }
+          board.appendChild(col);
+        }
+      }
+    }
+
+    function renderDraggableItem(item, listName) {
+      const node = renderItem(item, listName);
+      node.draggable = true;
+      node.addEventListener('dragstart', (e) => {
+        node.classList.add('dragging');
+        e.dataTransfer.setData('text/plain', JSON.stringify({
+          id: item.id,
+          listName
+        }));
+        e.dataTransfer.effectAllowed = 'move';
+      });
+      node.addEventListener('dragend', (e) => {
+        node.classList.remove('dragging');
+        // Check if dropped outside any valid drop zone
+        if (e.dataTransfer.dropEffect === 'none') {
+          deletingItem = {
+            id: item.id,
+            listName
+          };
+          openDeleteModal(item);
+        }
+      });
+      return node;
+    }
+
+    function makeDropZone(ul) {
+      ul.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        ul.classList.add('drag-over');
+        e.dataTransfer.dropEffect = 'move';
+      });
+      ul.addEventListener('dragleave', () => ul.classList.remove('drag-over'));
+      ul.addEventListener('drop', (e) => {
+        e.preventDefault();
+        ul.classList.remove('drag-over');
+        try {
+          const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+          const {
+            id,
+            listName
+          } = data;
+          const toLocation = ul.dataset.location;
+          const toCategory = ul.dataset.category;
+          // Move within same list, update location/category
+          updateAndMoveAcrossBoard(id, listName, toLocation, toCategory);
+        } catch {}
+      });
+    }
+
+    function updateAndMoveAcrossBoard(id, listName, location, category) {
+      const list = state[listName];
+      const idx = list.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      list[idx] = {
+        ...list[idx],
+        location,
+        category
+      };
+      save();
+      // Don't re-render the entire board, just update the specific item
+      // This preserves the open/closed state of shelves
+      const board = document.getElementById('board');
+      if (board) {
+        // Update counts
+        for (const location of LOCATION_KEYS) {
+          const locationCount = state[boardListName].filter(i => i.location === location).length;
+          const col = board.querySelector(`[data-location="${location}"]`);
+          if (col) {
+            const countEl = col.querySelector('.count');
+            if (countEl) countEl.textContent = locationCount;
+
+            // Update category counts
+            for (const category of LOCATIONS[location]) {
+              const categoryCount = state[boardListName].filter(i => i.location === location && i.category === category)
+                .length;
+              const shelf = col.querySelector(`[data-category="${category}"]`)?.closest('.shelf');
+              if (shelf) {
+                const shelfCount = shelf.querySelector('.shelf-count');
+                if (shelfCount) shelfCount.textContent = categoryCount;
+              }
+            }
+          }
+        }
+      }
+    }
+
+    function scrollToSimilarItem(similarItem) {
+      // Switch to board view if not already there
+      if (currentLocation !== null) {
+        currentLocation = null;
+        haveLocSel.disabled = false;
+        buyLocSel.disabled = false;
+      }
+
+      // Switch to the correct list (Have/To Buy)
+      const targetListName = state.have.find(i => i.id === similarItem.id) ? 'have' : 'buy';
+      if (boardListName !== targetListName) {
+        boardListName = targetListName;
+        document.getElementById('segHave').classList.toggle('active', boardListName === 'have');
+        document.getElementById('segBuy').classList.toggle('active', boardListName === 'buy');
+      }
+
+      // Render board and then scroll to the item
+      renderBoard();
+
+      // Find and expand the shelf containing the similar item
+      setTimeout(() => {
+        const targetLocation = similarItem.location;
+        const targetCategory = similarItem.category;
+
+        // Find the shelf in the board
+        const shelves = document.querySelectorAll('.shelf');
+        for (const shelf of shelves) {
+          const ul = shelf.querySelector('ul');
+          if (ul && ul.dataset.location === targetLocation && ul.dataset.category === targetCategory) {
+            // Expand the shelf if it's hidden
+            if (ul.classList.contains('hidden')) {
+              const shelfHead = shelf.querySelector('.shelf-head');
+              const arrow = shelfHead.querySelector('.arrow');
+              ul.classList.remove('hidden');
+              arrow.classList.add('expanded');
+            }
+
+            // Scroll to the shelf
+            shelf.scrollIntoView({
+              behavior: 'smooth',
+              block: 'center'
+            });
+
+            // Highlight the shelf briefly
+            shelf.style.outline = '2px solid #ffd700';
+            setTimeout(() => {
+              shelf.style.outline = '';
+            }, 2000);
+            break;
+          }
+        }
+      }, 100);
+    }
+
+    function getExpirationStatus(expiry) {
+      if (!expiry) return null;
+      const today = new Date();
+      const expDate = new Date(expiry);
+      const diffTime = expDate - today;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays < 0) return 'expired';
+      if (diffDays <= 3) return 'expiring-soon';
+      return null;
+    }
+
+    function formatExpirationDate(expiry) {
+      if (!expiry) return '';
+      const expDate = new Date(expiry);
+      const today = new Date();
+      const diffTime = expDate - today;
+      const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+      if (diffDays < 0) return `Expired ${Math.abs(diffDays)}d ago`;
+      if (diffDays === 0) return 'Expires today';
+      if (diffDays === 1) return 'Expires tomorrow';
+      if (diffDays <= 7) return `${diffDays}d left`;
+      return expDate.toLocaleDateString();
+    }
+
+    function renderItem(item, listName) {
+      const tpl = document.getElementById('itemTemplate');
+      const node = tpl.content.firstElementChild.cloneNode(true);
+      const nameEl = node.querySelector('.item-text');
+      const emojiEl = node.querySelector('.item-emoji');
+      const qtyEl = node.querySelector('.item-qty');
+      const expiryEl = node.querySelector('.expiration-date');
+      const editBtn = node.querySelector('.edit');
+
+      nameEl.textContent = item.name;
+      emojiEl.textContent = item.icon || defaultIconFor(item.name);
+      qtyEl.textContent = item.qty || '-';
+
+      // Show note if present
+      if (item.note) {
+        const noteSpan = document.createElement('span');
+        noteSpan.className = 'pill';
+        noteSpan.textContent = item.note;
+        nameEl.appendChild(noteSpan);
+      }
+
+      // Handle expiration date
+      if (item.expiry) {
+        expiryEl.textContent = formatExpirationDate(item.expiry);
+        const status = getExpirationStatus(item.expiry);
+        if (status) {
+          node.classList.add(status);
+        }
+      } else {
+        expiryEl.textContent = '';
+      }
+
+      editBtn.addEventListener('click', () => {
+        editingItem = {
+          id: item.id,
+          listName
+        };
+        openEditModal(item);
+      });
+
+      return node;
+    }
+
+    function addItem(listName, name, qty, location, category, icon, note) {
+      const item = {
+        id: uid(),
+        name,
+        qty: qty || '',
+        location,
+        category,
+        icon: icon || defaultIconFor(name),
+        note: note || ''
+      };
+      state[listName].push(item);
+      save();
+      render();
+    }
+
+    function updateItem(id, listName, changes) {
+      const list = state[listName];
+      const idx = list.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      list[idx] = {
+        ...list[idx],
+        ...changes
+      };
+      save();
+      render();
+    }
+
+    function removeItem(id, listName) {
+      state[listName] = state[listName].filter(i => i.id !== id);
+      save();
+      render();
+    }
+
+    function moveItem(id, fromList) {
+      const toList = fromList === 'have' ? 'buy' : 'have';
+      const list = state[fromList];
+      const idx = list.findIndex(i => i.id === id);
+      if (idx === -1) return;
+      const [item] = list.splice(idx, 1);
+      state[toList].push(item);
+      save();
+      render();
+    }
+
+    function hookForm(inputId, qtyId, locId, catId, buttonId, listName, iconPreviewId, iconSearchId, pickerId,
+      warningId, noteId) {
+      const input = document.getElementById(inputId);
+      const qty = document.getElementById(qtyId);
+      const loc = document.getElementById(locId);
+      const cat = document.getElementById(catId);
+      const btn = document.getElementById(buttonId);
+      const iconPreview = document.getElementById(iconPreviewId);
+      const iconSearch = document.getElementById(iconSearchId);
+      const pickerPanel = document.getElementById(pickerId);
+      const warning = document.getElementById(warningId);
+      const note = document.getElementById(noteId);
+
+      setupEmojiPicker(iconSearch, pickerPanel, (emoji) => {
+        iconPreview.textContent = emoji;
+        pickerPanel.classList.remove('open');
+      });
+
+      function checkDuplicate() {
+        const name = (input.value || '').trim();
+        if (!name) {
+          warning.classList.add('hidden');
+          return;
+        }
+
+        const similar = findSimilarItem(name, listName);
+        if (similar) {
+          warning.textContent =
+            `⚠️ Similar item already exists: "${similar.name}" (${similar.location} - ${similar.category}) - Click to view`;
+          warning.classList.remove('hidden');
+          warning.onclick = () => scrollToSimilarItem(similar);
+          return false;
+        } else {
+          warning.classList.add('hidden');
+          return true;
+        }
+      }
+
+      function submit() {
+        let name = (input.value || '').trim();
+        name = toTitleCase(name);
+        const q = (qty.value || '').trim();
+        const location = loc.value;
+        const category = cat.value;
+        const icon = iconPreview.textContent || defaultIconFor(name);
+        const noteVal = (note.value || '').trim();
+        if (!name) return;
+
+        if (!checkDuplicate()) return; // Don't add if duplicate found
+
+        addItem(listName, name, q, location, category, icon, noteVal);
+        input.value = '';
+        qty.value = '';
+        note.value = '';
+        iconPreview.textContent = '🍽️';
+        warning.classList.add('hidden');
+        input.focus();
+      }
+
+      btn.addEventListener('click', submit);
+      input.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submit();
+      });
+      input.addEventListener('input', checkDuplicate);
+      qty.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') submit();
+      });
+      loc.addEventListener('change', () => populateCategories(loc, cat));
+
+      const COMMON_ITEM_QUANTITIES = {
+        'eggs': '6',
+
+      };
+
+      input.addEventListener('input', () => {
+        checkDuplicate();
+        const name = input.value.trim().toLowerCase();
+        if (!qty.value && COMMON_ITEM_QUANTITIES[name]) {
+          qty.value = COMMON_ITEM_QUANTITIES[name];
+        }
+      });
+    }
+
+    // Add Location/Category logic
+    function addLocationOption(selectEl) {
+      // Add "Add Location..." option at the end
+      const addOpt = document.createElement('option');
+      addOpt.value = '__add_location__';
+      addOpt.textContent = '+    Add Location...';
+      selectEl.appendChild(addOpt);
+    }
+
+    function addCategoryOption(selectEl) {
+      // Add "Add Category..." option at the end
+      const addOpt = document.createElement('option');
+      addOpt.value = '__add_category__';
+      addOpt.textContent = '+    Add Category...';
+      selectEl.appendChild(addOpt);
+    }
+
+    function populateLocations(selectEl) {
+      selectEl.innerHTML = '';
+      for (const loc of LOCATION_KEYS) {
+        const opt = document.createElement('option');
+        opt.value = loc;
+        opt.textContent = loc;
+        selectEl.appendChild(opt);
+      }
+      addLocationOption(selectEl);
+    }
+
+    function populateCategories(locationSelect, categorySelect) {
+      const loc = locationSelect.value;
+      const categories = LOCATIONS[loc] || [];
+      categorySelect.innerHTML = '';
+      for (const cat of categories) {
+        const opt = document.createElement('option');
+        opt.value = cat;
+        opt.textContent = cat;
+        categorySelect.appendChild(opt);
+      }
+      addCategoryOption(categorySelect);
+    }
+
+    function handleLocationSelect(selectEl, catSelect) {
+      selectEl.addEventListener('change', function () {
+        if (selectEl.value === '__add_location__') {
+          const newLoc = prompt('Enter new location name:');
+          if (newLoc && !LOCATION_KEYS.includes(newLoc)) {
+            LOCATIONS[newLoc] = [];
+            LOCATION_KEYS.push(newLoc);
+            populateLocations(selectEl);
+            selectEl.value = newLoc;
+            populateCategories(selectEl, catSelect);
+          } else {
+            selectEl.value = LOCATION_KEYS[0];
+          }
+        } else {
+          populateCategories(selectEl, catSelect);
+        }
+      });
+    }
+
+    function handleCategorySelect(locationSelect, catSelect) {
+      catSelect.addEventListener('change', function () {
+        if (catSelect.value === '__add_category__') {
+          const loc = locationSelect.value;
+          const newCat = prompt('Enter new category name:');
+          if (newCat && !LOCATIONS[loc].includes(newCat)) {
+            LOCATIONS[loc].push(newCat);
+            populateCategories(locationSelect, catSelect);
+            catSelect.value = newCat;
+          } else {
+            catSelect.value = LOCATIONS[loc][0];
+          }
+        }
+      });
+    }
+
+    // Initialize selects
+    const haveLocSel = document.getElementById('haveLocation');
+    const haveCatSel = document.getElementById('haveCategory');
+    const buyLocSel = document.getElementById('buyLocation');
+    const buyCatSel = document.getElementById('buyCategory');
+    populateLocations(haveLocSel);
+    populateLocations(buyLocSel);
+    populateCategories(haveLocSel, haveCatSel);
+    populateCategories(buyLocSel, buyCatSel);
+
+    handleLocationSelect(haveLocSel, haveCatSel);
+    handleLocationSelect(buyLocSel, buyCatSel);
+    handleCategorySelect(haveLocSel, haveCatSel);
+    handleCategorySelect(buyLocSel, buyCatSel);
+
+    hookForm(
+      'haveInput', 'haveQty', 'haveLocation', 'haveCategory', 'haveAdd',
+      'have', 'haveIconPreview', 'haveIconSearch', 'havePicker', 'haveWarning', 'haveNote'
+    );
+    hookForm(
+      'buyInput', 'buyQty', 'buyLocation', 'buyCategory', 'buyAdd',
+      'buy', 'buyIconPreview', 'buyIconSearch', 'buyPicker', 'buyWarning', 'buyNote'
+    );
+    // Initialize drag targets for list switching
+    setupListSwitchDragTargets();
+
+    // Initialize search and filter controls
+    function initializeSearchAndFilters() {
+      const searchInput = document.getElementById('searchInput');
+      const locationFilter = document.getElementById('locationFilter');
+      const categoryFilter = document.getElementById('categoryFilter');
+      const sortSelect = document.getElementById('sortSelect');
+      const clearFilters = document.getElementById('clearFilters');
+
+      // Populate location filter
+      locationFilter.innerHTML = '<option value="">All Locations</option>';
+      for (const location of LOCATION_KEYS) {
+        const option = document.createElement('option');
+        option.value = location;
+        option.textContent = location;
+        locationFilter.appendChild(option);
+      }
+
+      // Populate category filter
+      categoryFilter.innerHTML = '<option value="">All Categories</option>';
+      const allCategories = new Set();
+      for (const categories of Object.values(LOCATIONS)) {
+        categories.forEach(cat => allCategories.add(cat));
+      }
+      for (const category of Array.from(allCategories).sort()) {
+        const option = document.createElement('option');
+        option.value = category;
+        option.textContent = category;
+        categoryFilter.appendChild(option);
+      }
+
+      // Search input
+      searchInput.addEventListener('input', (e) => {
+        searchQuery = e.target.value;
+        renderBoard();
+      });
+
+      // Location filter
+      locationFilter.addEventListener('change', (e) => {
+        locationFilter = e.target.value;
+        renderBoard();
+      });
+
+      // Category filter
+      categoryFilter.addEventListener('change', (e) => {
+        categoryFilter = e.target.value;
+        renderBoard();
+      });
+
+      // Sort select
+      sortSelect.addEventListener('change', (e) => {
+        sortBy = e.target.value;
+        renderBoard();
+      });
+
+      // Clear filters
+      clearFilters.addEventListener('click', () => {
+        searchQuery = '';
+        locationFilter = '';
+        categoryFilter = '';
+        sortBy = 'name';
+        searchInput.value = '';
+        locationFilter.value = '';
+        categoryFilter.value = '';
+        sortSelect.value = 'name';
+        renderBoard();
+      });
+    }
+
+    initializeSearchAndFilters();
+
+    document.getElementById('segHave').addEventListener('click', () => {
+      boardListName = 'have';
+      renderBoard();
+    });
+    document.getElementById('segBuy').addEventListener('click', () => {
+      boardListName = 'buy';
+      renderBoard();
+    });
+
+    // Make the Have/To Buy buttons draggable targets
+    function setupListSwitchDragTargets() {
+      const segHave = document.getElementById('segHave');
+      const segBuy = document.getElementById('segBuy');
+
+      [segHave, segBuy].forEach(button => {
+        button.addEventListener('dragover', (e) => {
+          e.preventDefault();
+          button.classList.add('drag-over');
+          e.dataTransfer.dropEffect = 'move';
+        });
+
+        button.addEventListener('dragleave', () => {
+          button.classList.remove('drag-over');
+        });
+
+        button.addEventListener('drop', (e) => {
+          e.preventDefault();
+          button.classList.remove('drag-over');
+
+          try {
+            const data = JSON.parse(e.dataTransfer.getData('text/plain'));
+            const {
+              id,
+              listName
+            } = data;
+            const targetListName = button.id === 'segHave' ? 'have' : 'buy';
+
+            // Move item to the target list
+            const sourceList = state[listName];
+            const targetList = state[targetListName];
+            const idx = sourceList.findIndex(i => i.id === id);
+
+            if (idx !== -1) {
+              const [item] = sourceList.splice(idx, 1);
+              targetList.push(item);
+              save();
+
+              // Switch to the target list view
+              boardListName = targetListName;
+              renderBoard();
+            }
+          } catch (err) {
+            console.error('Error moving item between lists:', err);
+          }
+        });
+      });
+    }
+
+    // Edit modal functions
+    function openEditModal(item) {
+      const modal = document.getElementById('editModal');
+      const nameInput = document.getElementById('editName');
+      const qtyInput = document.getElementById('editQty');
+      const expiryInput = document.getElementById('editExpiry');
+      const iconPreview = document.getElementById('editIconPreview');
+      const iconSearch = document.getElementById('editIconSearch');
+      const pickerPanel = document.getElementById('editPicker');
+
+      nameInput.value = item.name;
+      qtyInput.value = item.qty || '';
+      expiryInput.value = item.expiry || '';
+      iconPreview.textContent = item.icon || defaultIconFor(item.name);
+
+      setupEmojiPicker(iconSearch, pickerPanel, (emoji) => {
+        iconPreview.textContent = emoji;
+        pickerPanel.classList.remove('open');
+      });
+
+      modal.classList.add('open');
+      nameInput.focus();
+    }
+
+    function closeEditModal() {
+      const modal = document.getElementById('editModal');
+      modal.classList.remove('open');
+      editingItem = null;
+    }
+
+    function saveEdit() {
+      if (!editingItem) return;
+      const nameInput = document.getElementById('editName');
+      const qtyInput = document.getElementById('editQty');
+      const expiryInput = document.getElementById('editExpiry');
+      const iconPreview = document.getElementById('editIconPreview');
+
+      const name = nameInput.value.trim();
+      const qty = qtyInput.value.trim();
+      const expiry = expiryInput.value.trim();
+      const icon = iconPreview.textContent;
+
+      if (!name) return;
+
+      updateItem(editingItem.id, editingItem.listName, {
+        name,
+        qty,
+        expiry: expiry || undefined,
+        icon
+      });
+      closeEditModal();
+    }
+
+    document.getElementById('editCancel').addEventListener('click', closeEditModal);
+    document.getElementById('editSave').addEventListener('click', saveEdit);
+    document.getElementById('editModal').addEventListener('click', (e) => {
+      if (e.target.id === 'editModal') closeEditModal();
+    });
+    document.getElementById('editName').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') saveEdit();
+    });
+    document.getElementById('editQty').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') saveEdit();
+    });
+
+    // Delete modal functions
+    function openDeleteModal(item) {
+      const modal = document.getElementById('deleteModal');
+      modal.classList.add('open');
+    }
+
+    function closeDeleteModal() {
+      const modal = document.getElementById('deleteModal');
+      modal.classList.remove('open');
+      deletingItem = null;
+    }
+
+    function confirmDelete() {
+      if (!deletingItem) return;
+      removeItem(deletingItem.id, deletingItem.listName);
+      closeDeleteModal();
+    }
+
+    document.getElementById('deleteCancel').addEventListener('click', closeDeleteModal);
+    document.getElementById('deleteConfirm').addEventListener('click', confirmDelete);
+    document.getElementById('deleteModal').addEventListener('click', (e) => {
+      if (e.target.id === 'deleteModal') closeDeleteModal();
+    });
+
+    function setupEmojiPicker(searchInput, panel, onPick) {
+      function renderList(query) {
+        const q = (query || '').toLowerCase();
+        // Match if any keyword or emoji contains the query
+        const items = q ?
+
+          FOOD_EMOJI.filter(x =>
+            x.e.toLowerCase().includes(q) ||
+            x.k.some(k => k.toLowerCase().includes(q))
+          ) :
+          FOOD_EMOJI;
+        panel.innerHTML = '';
+        const grid = document.createElement('div');
+        grid.className = 'emoji-grid';
+        items.forEach(({
+          e
+        }) => {
+          const b = document.createElement('button');
+          b.type = 'button';
+          b.className = 'emoji-btn';
+          b.textContent = e;
+          b.addEventListener('mousedown', (ev) => ev.preventDefault());
+          b.addEventListener('click', () => onPick(e));
+          grid.appendChild(b);
+        });
+        panel.appendChild(grid);
+      }
+
+      searchInput.addEventListener('focus', () => {
+        panel.classList.add('open');
+        renderList(searchInput.value);
+      });
+      searchInput.addEventListener('input', () => {
+        panel.classList.add('open');
+        renderList(searchInput.value);
+      });
+      // Prevent closing when clicking inside the panel or input
+      panel.addEventListener('mousedown', (e) => e.preventDefault());
+      searchInput.addEventListener('mousedown', (e) => e.stopPropagation());
+      document.addEventListener('mousedown', (e) => {
+        if (!panel.contains(e.target) && e.target !== searchInput) {
+          panel.classList.remove('open');
+        }
+      });
+    }
+
+    const RECIPES = [{
+        name: 'Massa Carbonara',
+        ingredients: ['Pasta', 'Eggs', 'Cheese (Pecorino)', 'Pork Cheek (Guanciale)', 'Bacon', 'Black Pepper']
+      },
+      {
+        name: 'Massa Bolonhesa',
+        ingredients: ['Pasta', 'Ground Meat (Beef or Pork)', 'Tomatoes', 'Onion', 'Carrot', 'Celery', 'Wine']
+      },
+      {
+        name: 'Puré com Almondegas',
+        ingredients: ['Potatoes', 'Milk', 'Butter', 'Ground Meat (Beef or Pork)', 'Bread', 'Egg', 'Onion']
+      },
+      {
+        name: 'Massa com Almondegas',
+        ingredients: ['Pasta', 'Ground Meat (Beef or Pork)', 'Bread', 'Egg', 'Tomatoes', 'Onion']
+      },
+      {
+        name: 'Risotto de Espargos',
+        ingredients: ['Rice (Risotto)', 'Asparagus', 'Onion', 'Wine', 'Cheese (Parmesan)', 'Butter']
+      },
+      {
+        name: 'Salmão com Arroz e Abacate',
+        ingredients: ['Salmon', 'Rice', 'Avocado', 'Cucumber', 'Soy Sauce', 'Sesame', 'Seaweed']
+      },
+      {
+        name: 'Fricassé',
+        ingredients: ['Chicken', 'Mushrooms', 'Cream', 'Onion', 'White Wine']
+      },
+      {
+        name: 'Massa ou Arroz com Frango',
+        ingredients: ['Pasta', 'Rice', 'Chicken', 'Tomatoes', 'Wine']
+      },
+      {
+        name: 'Strogonoff',
+        ingredients: ['Meat (Beef or Chicken)', 'Mushrooms', 'Cream', 'Tomato Paste', 'Onion']
+      },
+      {
+        name: 'Frango com Especiarias',
+        ingredients: ['Chicken', 'Paprika', 'Pepper', 'Curry', 'Olive Oil', 'Lemon']
+      },
+      {
+        name: 'Canja',
+        ingredients: ['Chicken', 'Pasta']
+      },
+      {
+        name: 'Massa Carbonara',
+        ingredients: ['Pasta', 'Eggs', 'Cheese (Pecorino)', 'Pork Cheek (Guanciale)', 'Bacon', 'Black Pepper']
+      },
+      {
+        name: 'Massa Bolonhesa',
+        ingredients: ['Pasta', 'Ground Meat (Beef or Pork)', 'Tomatoes', 'Onion', 'Carrot', 'Celery', 'Wine']
+      },
+      {
+        name: 'Massa c Ricota e Limão',
+        ingredients: ['Pasta', 'Cheese (Ricotta)', 'Lemon', 'Olive Oil']
+      },
+      {
+        name: 'Massa Fresca',
+        ingredients: ['Flour', 'Eggs', 'Spinach']
+      },
+      {
+        name: 'Massa com Pesto',
+        ingredients: ['Pasta', 'Pesto']
+      },
+      {
+        name: 'Massa com Camarão',
+        ingredients: ['Pasta', 'Shrimp', 'Garlic', 'Olive Oil', 'White Wine', 'Herbs', 'Lemon']
+      },
+      {
+        name: 'Hambúrguer com Batatas Fritas',
+        ingredients: ['Ground Meat (Beef)', 'Potatoes', 'Oil', 'Burger Buns', 'Lettuce', 'Tomato', 'Cheese']
+      },
+      {
+        name: 'Almôndegas',
+        ingredients: ['Ground Meat (Beef or Pork)', 'Bread', 'Egg', 'Onion', 'Herbs', 'Tomatoes']
+      },
+      {
+        name: 'Lasanha',
+        ingredients: ['Pasta Sheets', 'Ground Meat', 'Tomatoes', 'Cheese (Mozzarella)', 'Cheese (Parmesan)', 'Milk',
+          'Flour', 'Butter'
+        ]
+      },
+      {
+        name: 'Fajitas',
+        ingredients: ['Chicken', 'Beef', 'Bell Peppers', 'Onion', 'Tortillas', 'Spices', 'Lime', 'Sour Cream']
+      },
+      {
+        name: 'Bifes',
+        ingredients: ['Beef Steaks', 'Garlic', 'Potatoes', 'Rice', 'Olive Oil', 'Sauce']
+      },
+      {
+        name: 'Arroz de Espargos',
+        ingredients: ['Rice', 'Asparagus', 'Onion', 'Olive Oil']
+      },
+      {
+        name: 'Arroz de Camarão',
+        ingredients: ['Rice', 'Shrimp', 'Tomato', 'Pepper', 'Onion', 'Garlic']
+      },
+      {
+        name: 'Arroz de Tomate',
+        ingredients: ['Rice', 'Tomato', 'Onion', 'Garlic']
+      },
+      {
+        name: 'Risotto de Cogumelos',
+        ingredients: ['Rice (Risotto)', 'Mushrooms', 'Onion', 'Wine', 'Cheese (Parmesan)', 'Butter']
+      },
+      {
+        name: 'Arroz Frito',
+        ingredients: ['Rice', 'Soy Sauce', 'Egg', 'Vegetables', 'Chicken', 'Shrimp']
+      },
+      {
+        name: 'Arroz de Legumes Caldoso',
+        ingredients: ['Rice', 'Vegetables', 'Onion', 'Garlic', 'Olive Oil']
+      },
+      {
+        name: 'Arroz de Pato',
+        ingredients: ['Rice', 'Duck', 'Chorizo', 'Bacon', 'Orange']
+      },
+      {
+        name: 'Bacalhau com Grão ou Legumes',
+        ingredients: ['Cod', 'Chickpeas', 'Vegetables', 'Onion', 'Pepper', 'Olive Oil', 'Eggs']
+      },
+      {
+        name: 'Raia',
+        ingredients: ['Skate Wing', 'Potatoes', 'Onion', 'Garlic', 'Olive Oil']
+      },
+      {
+        name: 'Massada de Garoupa',
+        ingredients: ['Grouper', 'Pasta', 'Tomato', 'Onion', 'Pepper']
+      },
+      {
+        name: 'Douradinhos',
+        ingredients: ['Fish Fingers', 'Rice']
+      },
+      {
+        name: 'Filetes',
+        ingredients: ['Fish Fillets', 'Flour', 'Lemon', 'Oil', 'Egg', 'Breadcrumbs']
+      },
+      {
+        name: 'Alho Francês à Brás',
+        ingredients: ['Leeks', 'Potatoes', 'Eggs', 'Olive Oil', 'Olives']
+      },
+      {
+        name: 'Feijão Frade',
+        ingredients: ['Black-Eyed Peas', 'Onion', 'Pepper', 'Vinegar', 'Olive Oil']
+      },
+      {
+        name: 'Grão',
+        ingredients: ['Chickpeas', 'Onion', 'Spinach', 'Cod', 'Meat', 'Tuna']
+      },
+      {
+        name: 'Tortilha c Salada',
+        ingredients: ['Eggs', 'Potatoes', 'Peppers']
+      },
+      {
+        name: 'Arroz de Polvo',
+        ingredients: ['Rice', 'Octopus', 'Onion', 'Garlic', 'Olive Oil', 'Coriander']
+      },
+      {
+        name: 'Cachorro Quente',
+        ingredients: ['Sausage', 'Hot Dog Bun', 'Ketchup', 'Mustard', 'Mayo', 'Toppings']
+      },
+      {
+        name: 'Saladas',
+        ingredients: ['Lettuce', 'Tomato', 'Onion', 'Tuna', 'Egg', 'Corn', 'Carrot', 'Olive Oil']
+      }
+    ];
+
+    function normalizeIngredient(str) {
+      // Lowercase, remove parenthesis and content, trim spaces
+      return str.toLowerCase().replace(/\s*\(.*?\)/g, '').replace(/[^a-z0-9 ]/gi, '').trim();
+    }
+
+    function suggestRecipes() {
+      const haveItems = state.have;
+      const haveNames = haveItems.map(i => normalizeIngredient(i.name));
+
+      // For each recipe, count how many ingredients are present
+      const scoredRecipes = RECIPES.map(r => {
+        const normalizedIngredients = r.ingredients.map(normalizeIngredient);
+        const matched = normalizedIngredients.filter(ing =>
+          haveNames.some(have => have.includes(ing) || ing.includes(have))
+        );
+        const missing = normalizedIngredients.length - matched.length;
+        return {
+          name: r.name,
+          total: normalizedIngredients.length,
+          matched: matched.length,
+          missing: missing,
+          missingList: normalizedIngredients.filter(ing =>
+            !haveNames.some(have => have.includes(ing) || ing.includes(have))
+          )
+        };
+      });
+
+      // Sort: first by missing (ascending), then by matched (descending), then by total (ascending)
+      scoredRecipes.sort((a, b) => {
+        if (a.missing !== b.missing) return a.missing - b.missing;
+        if (b.matched !== a.matched) return b.matched - a.matched;
+        return a.total - b.total;
+      });
+
+      // Only show recipes where at least one ingredient matches
+      const filtered = scoredRecipes.filter(r => r.matched > 0);
+
+      // Show in modal
+      const modal = document.getElementById('recipesModal');
+      const list = document.getElementById('recipesList');
+      list.innerHTML = '';
+
+      if (filtered.length === 0) {
+        list.innerHTML = '<div class="empty">No recipes found with current ingredients.</div>';
+      } else {
+        const ul = document.createElement('ul');
+        ul.style.listStyle = 'none';
+        ul.style.padding = '0';
+        ul.style.margin = '0';
+        filtered.forEach(r => {
+          const li = document.createElement('li');
+          li.style.marginBottom = '10px';
+          li.innerHTML = `<strong>${r.name}</strong><br>
+            <span style="font-size:12px;color:#6b7586;">
+              ${r.missing === 0
+                ? 'All ingredients available'
+                : `${r.missing} missing: ${r.missingList.join(', ')}`}
+            </span>`;
+          ul.appendChild(li);
+        });
+        list.appendChild(ul);
+      }
+      modal.classList.add('open');
+    }
+
+    document.getElementById('suggestRecipesBtn').addEventListener('click', suggestRecipes);
+
+    // Modal close logic
+    document.getElementById('recipesClose').addEventListener('click', () => {
+      document.getElementById('recipesModal').classList.remove('open');
+    });
+    document.getElementById('recipesModal').addEventListener('click', (e) => {
+      if (e.target.id === 'recipesModal') {
+        document.getElementById('recipesModal').classList.remove('open');
+      }
+    });
+
+    // Theme toggle logic
+    const themeToggleBtn = document.getElementById('themeToggleBtn');
+    const themeIcon = document.getElementById('themeIcon');
+
+    function setTheme(theme) {
+      document.body.setAttribute('data-theme', theme);
+      // Use Font Awesome icons for theme
+      themeIcon.className = theme === 'light' ?
+        'fa-solid fa-moon' :
+        'fa-solid fa-sun';
+      localStorage.setItem('pantry-theme', theme);
+    }
+    themeToggleBtn.addEventListener('click', () => {
+      const current = document.body.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      setTheme(current);
+    });
+    // Load theme from localStorage or default to dark
+    setTheme(localStorage.getItem('pantry-theme') === 'light' ? 'light' : 'dark');
+
+    function toTitleCase(str) {
+      return str.replace(/\w\S*/g, function (txt) {
+        return txt.charAt(0).toUpperCase() + txt.substr(1).toLowerCase();
+      });
+    }
+
+    load();
+    currentLocation = null; // Always start on board view
+    render();
+    document.getElementById('suggestRecipesBtn').addEventListener('click', suggestRecipes);
+
+    // Collect unique ingredient names from all recipes
+    function getRecipeIngredientSuggestions() {
+      const allIngredients = RECIPES.flatMap(r => r.ingredients);
+      // Remove parenthesis and trim
+      const cleaned = allIngredients.map(i => i.replace(/\s*\(.*?\)/g, '').trim());
+      // Deduplicate and sort
+      return Array.from(new Set(cleaned)).sort((a, b) => a.localeCompare(b));
+    }
+
+    // Populate datalist for ingredient suggestions
+    function populateIngredientSuggestions() {
+      const datalist = document.getElementById('ingredientSuggestions');
+      datalist.innerHTML = '';
+      getRecipeIngredientSuggestions().forEach(ingredient => {
+        const option = document.createElement('option');
+        option.value = ingredient;
+        datalist.appendChild(option);
+      });
+    }
+
+    populateIngredientSuggestions();
+  </script>
+</body>
+
+</html>
